@@ -1,0 +1,788 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Transformasi Digital QC</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 40px;
+            animation: fadeIn 1s ease-in;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .header p {
+            font-size: 1.2em;
+            opacity: 0.9;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .tab {
+            padding: 15px 30px;
+            background: rgba(255,255,255,0.2);
+            border: none;
+            color: white;
+            cursor: pointer;
+            border-radius: 25px;
+            font-size: 1em;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+        }
+
+        .tab:hover {
+            background: rgba(255,255,255,0.3);
+            transform: translateY(-2px);
+        }
+
+        .tab.active {
+            background: white;
+            color: #667eea;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        }
+
+        .content {
+            display: none;
+            animation: slideIn 0.5s ease-out;
+        }
+
+        .content.active {
+            display: block;
+        }
+
+        .card {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            transition: transform 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+        }
+
+        .card h2 {
+            color: #667eea;
+            margin-bottom: 20px;
+            font-size: 1.8em;
+        }
+
+        /* Arsitektur */
+        .architecture {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            align-items: center;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px 0;
+        }
+
+        .arch-layer {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            padding: 24px 40px;
+            border-radius: 16px;
+            text-align: center;
+            width: 100%;
+            max-width: 600px;
+            position: relative;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.25);
+        }
+
+        .arch-layer:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 15px 35px rgba(0,0,0,0.35);
+        }
+
+        .arch-layer strong {
+            display: block;
+            font-size: 1.6em;
+            margin-bottom: 12px;
+        }
+
+        .arch-description {
+            background: rgba(255,255,255,0.25);
+            padding: 14px;
+            border-radius: 10px;
+            margin-top: 16px;
+            font-size: 1em;
+            line-height: 1.5;
+            backdrop-filter: blur(5px);
+        }
+
+        .flow-arrow {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px 0;
+        }
+
+        .flow-arrow svg {
+            width: 48px;
+            height: 100px;
+            filter: drop-shadow(0 4px 8px rgba(0,0,0,0.5));
+            animation: float 3s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(12px); }
+        }
+
+        .tooltip {
+            position: absolute;
+            bottom: 100%;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0,0,0,0.9);
+            color: white;
+            padding: 12px 16px;
+            border-radius: 8px;
+            font-size: 0.95em;
+            white-space: nowrap;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+            z-index: 10;
+            margin-bottom: 10px;
+        }
+
+        .tooltip::after {
+            content: '';
+            position: absolute;
+            top: 100%;
+            left: 50%;
+            transform: translateX(-50%);
+            border: 8px solid transparent;
+            border-top-color: rgba(0,0,0,0.9);
+        }
+
+        .arch-layer:hover .tooltip {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .comparison-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        .comparison-table th,
+        .comparison-table td {
+            padding: 15px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+
+        .comparison-table th {
+            background: #667eea;
+            color: white;
+            font-weight: 600;
+        }
+
+        .comparison-table tr:hover {
+            background: #f8f9fa;
+        }
+
+        .feature-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .feature-card {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            padding: 20px;
+            border-radius: 10px;
+            color: white;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .feature-card:hover {
+            transform: scale(1.05);
+        }
+
+        .feature-card h3 {
+            margin-bottom: 10px;
+            font-size: 1.3em;
+        }
+
+        .timeline {
+            position: relative;
+            padding: 20px 0;
+        }
+
+        .timeline-item {
+            display: flex;
+            margin-bottom: 30px;
+            position: relative;
+            padding-left: 50px;
+        }
+
+        .timeline-item::before {
+            content: '';
+            position: absolute;
+            left: 15px;
+            top: 0;
+            bottom: -30px;
+            width: 2px;
+            background: #667eea;
+        }
+
+        .timeline-item:last-child::before {
+            display: none;
+        }
+
+        .timeline-dot {
+            position: absolute;
+            left: 6px;
+            top: 5px;
+            width: 20px;
+            height: 20px;
+            background: #667eea;
+            border-radius: 50%;
+            border: 4px solid white;
+            box-shadow: 0 0 0 4px #667eea;
+        }
+
+        .timeline-content {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            flex: 1;
+        }
+
+        .timeline-content h3 {
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+
+        .impact-section {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .impact-box {
+            padding: 25px;
+            border-radius: 10px;
+            color: white;
+        }
+
+        .impact-box.short-term {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+        }
+
+        .impact-box.long-term {
+            background: linear-gradient(135deg, #11998e, #38ef7d); /* Warna baru: lebih tenang */
+        }
+
+        .impact-box h3 {
+            margin-bottom: 15px;
+            font-size: 1.5em;
+        }
+
+        .impact-box ul {
+            list-style: none;
+        }
+
+        .impact-box li {
+            padding: 8px 0;
+            padding-left: 25px;
+            position: relative;
+        }
+
+        .impact-box li::before {
+            content: '✓';
+            position: absolute;
+            left: 0;
+            font-weight: bold;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateX(-20px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        @media (max-width: 768px) {
+            .header h1 { font-size: 1.8em; }
+            .tab { padding: 10px 20px; font-size: 0.9em; }
+            .card { padding: 20px; }
+            .arch-layer { padding: 20px 24px; max-width: 100%; }
+            .arch-layer strong { font-size: 1.4em; }
+            .flow-arrow svg { width: 36px; height: 80px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🚀 Transformasi Digital QC</h1>
+            <p>Dari Paper-Based ke Digital Intelligence</p>
+        </div>
+
+        <div class="tabs">
+            <button class="tab active" onclick="showTab('arsitektur')">🏗️ Arsitektur</button>
+            <button class="tab" onclick="showTab('dashboard')">📊 Dashboard & Monitoring</button>
+            <button class="tab" onclick="showTab('platform')">💻 Platform & Pricing</button>
+            <button class="tab" onclick="showTab('implementasi')">📅 Roadmap</button>
+            <button class="tab" onclick="showTab('dampak')">🎯 Dampak</button>
+        </div>
+
+        <!-- Arsitektur -->
+        <div id="arsitektur" class="content active">
+            <div class="card">
+                <h2>Arsitektur Berlapis Transformasi QC</h2>
+                <p style="text-align: center; margin-bottom: 30px; color: #555;">
+                    Alur data dari input operator hingga laporan manajerial, dengan pemisahan tugas yang jelas.
+                </p>
+
+                <div class="architecture">
+                    <div class="arch-layer">
+                        <div class="tooltip">End user yang melakukan input data QC harian di lapangan</div>
+                        <strong>👤 Operator QC</strong>
+                        <div class="arch-description">End user yang melakukan input data QC harian</div>
+                    </div>
+
+                    <div class="flow-arrow">
+                        <svg viewBox="0 0 24 80" xmlns="http://www.w3.org/2000/svg">
+                            <line x1="12" y1="5" x2="12" y2="65" stroke="white" stroke-width="5" stroke-linecap="round"/>
+                            <polygon points="2,55 12,75 22,55" fill="white"/>
+                        </svg>
+                    </div>
+
+                    <div class="arch-layer">
+                        <div class="tooltip">Platform no-code untuk aplikasi mobile yang cepat dan mudah digunakan operator</div>
+                        <strong>📱 Aplikasi Input QC (AppSheet)</strong>
+                        <div class="arch-description">Interface mudah, no-code, mobile-friendly untuk input data</div>
+                    </div>
+
+                    <div class="flow-arrow">
+                        <svg viewBox="0 0 24 80" xmlns="http://www.w3.org/2000/svg">
+                            <line x1="12" y1="5" x2="12" y2="65" stroke="white" stroke-width="5" stroke-linecap="round"/>
+                            <polygon points="2,55 12,75 22,55" fill="white"/>
+                        </svg>
+                    </div>
+
+                    <div class="arch-layer">
+                        <div class="tooltip">Dimulai dengan Google Sheets (pilot) → migrasi ke PostgreSQL (production)</div>
+                        <strong>💾 Data Layer</strong>
+                        <div class="arch-description">Google Sheets (pilot) → PostgreSQL (production)</div>
+                    </div>
+
+                    <div class="flow-arrow">
+                        <svg viewBox="0 0 24 80" xmlns="http://www.w3.org/2000/svg">
+                            <line x1="12" y1="5" x2="12" y2="65" stroke="white" stroke-width="5" stroke-linecap="round"/>
+                            <polygon points="2,55 12,75 22,55" fill="white"/>
+                        </svg>
+                    </div>
+
+                    <div class="arch-layer">
+                        <div class="tooltip">Open-source tool untuk monitoring dan dashboard real-time operasional</div>
+                        <strong>📈 Dashboard Operasional (Grafana)</strong>
+                        <div class="arch-description">Monitoring real-time untuk QC & produksi</div>
+                    </div>
+
+                    <div class="flow-arrow">
+                        <svg viewBox="0 0 24 80" xmlns="http://www.w3.org/2000/svg">
+                            <line x1="12" y1="5" x2="12" y2="65" stroke="white" stroke-width="5" stroke-linecap="round"/>
+                            <polygon points="2,55 12,75 22,55" fill="white"/>
+                        </svg>
+                    </div>
+
+                    <div class="arch-layer">
+                        <div class="tooltip">Business intelligence untuk laporan ringkasan dan analisis manajerial</div>
+                        <strong>📊 Laporan Manajerial (Power BI)</strong>
+                        <div class="arch-description">Ringkasan untuk supervisor & middle management</div>
+                    </div>
+
+                    <div class="flow-arrow">
+                        <svg viewBox="0 0 24 80" xmlns="http://www.w3.org/2000/svg">
+                            <line x1="12" y1="5" x2="12" y2="65" stroke="white" stroke-width="5" stroke-linecap="round"/>
+                            <polygon points="2,55 12,75 22,55" fill="white"/>
+                        </svg>
+                    </div>
+
+                    <div class="arch-layer">
+                        <div class="tooltip">Sistem ERP/MES resmi perusahaan untuk input akhir, audit, dan compliance</div>
+                        <strong>🏢 Sistem Resmi</strong>
+                        <div class="arch-description">Input nilai akhir, audit, compliance</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Dashboard & Monitoring -->
+        <div id="dashboard" class="content">
+            <div class="card">
+                <h2>Dashboard Operasional - Grafana</h2>
+                <p style="margin-bottom: 20px;">Alat kerja harian untuk QC & produksi dengan monitoring near real-time</p>
+                <div class="feature-grid">
+                    <div class="feature-card">
+                        <h3>🔍 Monitoring Real-time</h3>
+                        <p>Kualitas produk terpantau langsung</p>
+                    </div>
+                    <div class="feature-card">
+                        <h3>📉 Visualisasi Tren</h3>
+                        <p>Grafik parameter kualitas</p>
+                    </div>
+                    <div class="feature-card">
+                        <h3>⚠️ Threshold Alert</h3>
+                        <p>Warning saat mendekati LSL-USL</p>
+                    </div>
+                    <div class="feature-card">
+                        <h3>📋 Ringkasan Harian</h3>
+                        <p>Summary QC per shift/hari</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2>Laporan Middle Management - Power BI</h2>
+                <p style="margin-bottom: 20px;">Laporan terpisah untuk QC Head, Production Manager, Plant Manager</p>
+                
+                <div style="background: #f8f9fa; padding: 20px; border-radius: 10px; margin-bottom: 20px;">
+                    <h3 style="color: #667eea; margin-bottom: 15px;">Karakteristik Laporan Power BI:</h3>
+                    <ul style="list-style: none; padding-left: 0;">
+                        <li style="padding: 8px 0; padding-left: 25px; position: relative;">
+                            <span style="position: absolute; left: 0;">📅</span>
+                            Tidak real-time (harian/mingguan/bulanan)
+                        </li>
+                        <li style="padding: 8px 0; padding-left: 25px; position: relative;">
+                            <span style="position: absolute; left: 0;">📊</span>
+                            Fokus pada ringkasan dan tren
+                        </li>
+                        <li style="padding: 8px 0; padding-left: 25px; position: relative;">
+                            <span style="position: absolute; left: 0;">🎯</span>
+                            Untuk strategic decision, bukan operasional
+                        </li>
+                    </ul>
+                </div>
+
+                <div class="feature-grid">
+                    <div class="feature-card" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+                        <h3>📊 Ringkasan OK vs NG</h3>
+                        <p>Per periode waktu</p>
+                    </div>
+                    <div class="feature-card" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+                        <h3>📈 Tren Kualitas</h3>
+                        <p>Per produk / line produksi</p>
+                    </div>
+                    <div class="feature-card" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+                        <h3>🔍 Pareto Analysis</h3>
+                        <p>Penyebab NG terbanyak</p>
+                    </div>
+                    <div class="feature-card" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+                        <h3>📊 KPI Dashboard</h3>
+                        <p>Indikator kualitas utama</p>
+                    </div>
+                </div>
+
+                <div style="background: #fff3cd; padding: 15px; border-radius: 8px; margin-top: 20px; border-left: 4px solid #ffc107;">
+                    <strong>📌 Pemisahan yang Disengaja:</strong>
+                    <ul style="margin-top: 10px;">
+                        <li>Grafana tidak "dipaksa" jadi laporan manajemen</li>
+                        <li>Power BI tidak dipakai untuk monitoring harian</li>
+                        <li>Setiap tool sesuai peruntukannya</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Platform & Pricing -->
+        <div id="platform" class="content">
+            <div class="card">
+                <h2>Platform Input Operator</h2>
+                <table class="comparison-table">
+                    <thead>
+                        <tr>
+                            <th>Platform</th>
+                            <th>Biaya</th>
+                            <th>Catatan</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>AppSheet</strong></td>
+                            <td>Low–Medium (per user)</td>
+                            <td>✅ Sangat cepat & mudah</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Power Apps</strong></td>
+                            <td>Medium</td>
+                            <td>Cocok jika M365 dominan</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Custom App</strong></td>
+                            <td>Tinggi</td>
+                            <td>❌ Tidak disarankan di awal</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="card">
+                <h2>Data, Monitoring, dan Reporting</h2>
+                <table class="comparison-table">
+                    <thead>
+                        <tr>
+                            <th>Komponen</th>
+                            <th>Fungsi Utama</th>
+                            <th>Biaya</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Google Sheets</strong></td>
+                            <td>Data awal / pilot</td>
+                            <td>💚 Sangat rendah</td>
+                        </tr>
+                        <tr>
+                            <td><strong>PostgreSQL</strong></td>
+                            <td>Data production & histori</td>
+                            <td>💚 Rendah (infra)</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Grafana</strong></td>
+                            <td>Monitoring operasional QC</td>
+                            <td>💚 Sangat rendah (open-source)</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Power BI</strong></td>
+                            <td>Laporan middle management</td>
+                            <td>💛 Medium (per user)</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <div style="background: #d1ecf1; padding: 15px; border-radius: 8px; margin-top: 20px; border-left: 4px solid #0c5460;">
+                    <strong>📌 Catatan Penting Power BI:</strong>
+                    <ul style="margin-top: 10px;">
+                        <li>❌ Tidak semua user perlu Power BI</li>
+                        <li>✅ Lisensi cukup untuk level supervisor ke atas</li>
+                        <li>✅ Operator dan QC harian <strong>tidak perlu Power BI</strong></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Roadmap -->
+        <div id="implementasi" class="content">
+            <div class="card">
+                <h2>Roadmap Implementasi End-to-End</h2>
+                <div class="timeline">
+                    <div class="timeline-item">
+                        <div class="timeline-dot"></div>
+                        <div class="timeline-content">
+                            <h3>Fase 1: Pilot (Bulan 1-2)</h3>
+                            <ul>
+                                <li>Setup AppSheet + Google Sheets</li>
+                                <li>Pilih 1 line produksi untuk pilot</li>
+                                <li>Training operator & QC</li>
+                                <li>Evaluasi workflow</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="timeline-item">
+                        <div class="timeline-dot"></div>
+                        <div class="timeline-content">
+                            <h3>Fase 2: Dashboard Operasional (Bulan 2-3)</h3>
+                            <ul>
+                                <li>Setup Grafana dashboard</li>
+                                <li>Konfigurasi alert & threshold</li>
+                                <li>Tampilkan di area produksi</li>
+                                <li>User acceptance testing</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="timeline-item">
+                        <div class="timeline-dot"></div>
+                        <div class="timeline-content">
+                            <h3>Fase 3: Scale-Up (Bulan 3-6)</h3>
+                            <ul>
+                                <li>Migrasi ke PostgreSQL</li>
+                                <li>Roll-out ke semua line produksi</li>
+                                <li>Setup Power BI untuk management</li>
+                                <li>Sinkronisasi Grafana + Power BI</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="timeline-item">
+                        <div class="timeline-dot"></div>
+                        <div class="timeline-content">
+                            <h3>Fase 4: Optimasi & Advanced Analytics (Bulan 6-12)</h3>
+                            <ul>
+                                <li>SPC (Statistical Process Control)</li>
+                                <li>Predictive analytics</li>
+                                <li>Integrasi dengan sistem resmi</li>
+                                <li>Continuous improvement</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <div style="background: #f0f8ff; padding: 20px; border-radius: 10px; margin-top: 20px;">
+                    <h3 style="color: #667eea; margin-bottom: 10px;">🎯 Prinsip Implementasi:</h3>
+                    <p>Model data disiapkan agar <strong>Grafana dan Power BI membaca sumber yang sama</strong></p>
+                    <ul style="margin-top: 10px;">
+                        <li>✅ Tidak ada duplikasi data</li>
+                        <li>✅ Tidak ada input tambahan</li>
+                        <li>✅ Single source of truth</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Dampak -->
+        <div id="dampak" class="content">
+            <div class="card">
+                <h2>Dampak Transformasi Digital QC</h2>
+                <div class="impact-section">
+                    <div class="impact-box short-term">
+                        <h3>⚡ Jangka Pendek</h3>
+                        <ul>
+                            <li>Eliminasi pencatatan kertas</li>
+                            <li>Pengurangan beban administratif QC</li>
+                            <li>QC & produksi bisa melihat kondisi kualitas harian</li>
+                            <li>Response time lebih cepat</li>
+                            <li>Data lebih akurat dan terstruktur</li>
+                        </ul>
+                    </div>
+
+                    <div class="impact-box long-term">
+                        <h3>🎯 Jangka Panjang</h3>
+                        <ul>
+                            <li>QC menjadi fungsi preventif</li>
+                            <li>Middle management mendapatkan laporan ringkas & konsisten</li>
+                            <li>Satu sumber data untuk operasional dan manajemen</li>
+                            <li>Sistem siap dikembangkan ke SPC dan analitik lanjutan</li>
+                            <li>Decision making berbasis data real-time</li>
+                            <li>Continuous improvement culture</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2>✅ Kesimpulan</h2>
+                <div style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 30px; border-radius: 10px;">
+                    <h3 style="margin-bottom: 20px; font-size: 1.5em;">Pendekatan yang Tepat</h3>
+                    <p style="line-height: 1.8; margin-bottom: 15px;">
+                        <strong>AppSheet + Google Sheets</strong> di awal, dengan roadmap jelas ke <strong>PostgreSQL</strong>, dilengkapi dengan:
+                    </p>
+                    <ul style="list-style: none; padding-left: 0;">
+                        <li style="padding: 10px 0; padding-left: 30px; position: relative;">
+                            <span style="position: absolute; left: 0; font-size: 1.5em;">📈</span>
+                            <strong>Grafana</strong> untuk operasional QC
+                        </li>
+                        <li style="padding: 10px 0; padding-left: 30px; position: relative;">
+                            <span style="position: absolute; left: 0; font-size: 1.5em;">📊</span>
+                            <strong>Power BI</strong> untuk laporan middle management
+                        </li>
+                    </ul>
+                    <p style="margin-top: 20px; font-size: 1.1em; font-weight: 600;">
+                        Setiap level pengguna mendapatkan <strong>alat yang tepat</strong>, tanpa saling mengganggu.
+                    </p>
+                </div>
+
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; margin-top: 30px;">
+                    <div style="background: #28a745; color: white; padding: 20px; border-radius: 10px; text-align: center;">
+                        <h4 style="margin-bottom: 10px;">⚡ Cepat</h4>
+                        <p>Memberikan hasil segera</p>
+                    </div>
+                    <div style="background: #17a2b8; color: white; padding: 20px; border-radius: 10px; text-align: center;">
+                        <h4 style="margin-bottom: 10px;">😊 Mudah</h4>
+                        <p>Diterima user non-IT</p>
+                    </div>
+                    <div style="background: #ffc107; color: white; padding: 20px; border-radius: 10px; text-align: center;">
+                        <h4 style="margin-bottom: 10px;">📈 Scalable</h4>
+                        <p>Siap berkembang</p>
+                    </div>
+                    <div style="background: #6f42c1; color: white; padding: 20px; border-radius: 10px; text-align: center;">
+                        <h4 style="margin-bottom: 10px;">🎯 Rapi</h4>
+                        <p>Tata kelola jelas</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function showTab(tabName) {
+            const contents = document.querySelectorAll('.content');
+            const tabs = document.querySelectorAll('.tab');
+            
+            contents.forEach(content => content.classList.remove('active'));
+            tabs.forEach(tab => tab.classList.remove('active'));
+            
+            document.getElementById(tabName).classList.add('active');
+            event.target.classList.add('active');
+        }
+
+        document.querySelectorAll('.tab').forEach(tab => {
+            tab.addEventListener('click', () => {
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            });
+        });
+
+        document.querySelectorAll('.card').forEach(card => {
+            card.addEventListener('mouseenter', function() {
+                this.style.boxShadow = '0 15px 40px rgba(0,0,0,0.3)';
+            });
+            card.addEventListener('mouseleave', function() {
+                this.style.boxShadow = '0 10px 30px rgba(0,0,0,0.2)';
+            });
+        });
+    </script>
+</body>
+</html>
